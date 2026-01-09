@@ -1,28 +1,51 @@
+import { postData } from "../raw-data/post-data";
+import { useState } from "react";
+
 function Posts() {
+  const [likes, setLikes] = useState(postData);
+
+  function handleLike(postId) {
+    setLikes(
+      likes.map((like) =>
+        like.id === postId ? { ...like, likes: like.likes + 1 } : like
+      )
+    );
+  }
+
+  function handleDislike(postId) {
+    setLikes(
+      likes.map((like) => {
+        if (like.id === postId) {
+          const newLikes = like.likes > 0 ? like.likes - 1 : 0;
+          return { ...like, likes: newLikes };
+        }
+        return like;
+      })
+    );
+  }
+
   return (
-    <div class="app-wrapper">
-      <h1 class="app-title">Posts</h1>
-      <div class="post-list">
-        <div class="post-item">
-          <div class="post-header">
-            <h2>Post Title #1</h2>
-            <div class="post-social-media-stats">
-              <span class="stats-topic">Likes: </span>
-              <span class="post-likes">10</span>
+    <div className="app-wrapper">
+      <h1 className="app-title">Posts</h1>
+      <div className="post-list">
+        {postData.map((post) => (
+          <div className="post-item" key={post.id}>
+            <div className="post-header">
+              <h2>{post.title}</h2>
+              <div className="post-social-media-stats">
+                <span className="stats-topic">Likes: </span>
+                <span className="post-likes">{likes.find((like) => like.id === post.id)?.likes || 0}</span>
+              </div>
+            </div>
+            <p className="post-content">{post.content}</p>
+            <div className="post-actions">
+              <button className="like-button" onClick={() => handleLike(post.id)}>
+                Like
+              </button>
+              <button className="dislike-button" onClick={() => handleDislike(post.id)}>Dislike</button>
             </div>
           </div>
-          <p class="post-content">
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Phasellus
-            vel turpis vestibulum, aliquet ipsum vitae, auctor risus. Morbi
-            tincidunt, leo non molestie consectetur, elit libero faucibus
-            tellus, sed fringilla tortor libero sit amet odio. Maecenas sed ante
-            condimentum mauris euismod pellentesque eu eu justo...
-          </p>
-          <div class="post-actions">
-            <button class="like-button">Like</button>
-            <button class="dislike-button">Dislike</button>
-          </div>
-        </div>
+        ))}
       </div>
     </div>
   );
